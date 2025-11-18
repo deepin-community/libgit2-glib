@@ -1,3 +1,17 @@
+version_data = configuration_data()
+version_data.set('MAJOR_VERSION', libgit2_glib_major_version)
+version_data.set('MINOR_VERSION', libgit2_glib_minor_version)
+version_data.set('MICRO_VERSION', libgit2_glib_micro_version)
+version_data.set('VERSION', libgit2_glib_version)
+version_data.set_quoted('BUILD_TYPE', libgit2_glib_buildtype)
+
+ggit_version_h = configure_file(
+          input: 'ggit-version.h.in',
+         output: 'ggit-version.h',
+    install_dir: libgit2_glib_includedir / libgit2_glib_include_subdir,
+        install: true,
+  configuration: version_data)
+
 headers = [
   'ggit-annotated-commit.h',
   'ggit-blame.h',
@@ -32,6 +46,7 @@ headers = [
   'ggit-index-entry.h',
   'ggit-index-entry-resolve-undo.h',
   'ggit-main.h',
+  'ggit-mailmap.h',
   'ggit-message.h',
   'ggit-merge-options.h',
   'ggit-native.h',
@@ -65,6 +80,7 @@ headers = [
   'ggit-tree-builder.h',
   'ggit-tree-entry.h',
   'ggit-types.h',
+  ggit_version_h,
 ]
 
 private_headers = [
@@ -112,6 +128,7 @@ sources = [
   'ggit-index-entry.c',
   'ggit-index-entry-resolve-undo.c',
   'ggit-main.c',
+  'ggit-mailmap.c',
   'ggit-message.c',
   'ggit-merge-options.c',
   'ggit-native.c',
@@ -170,32 +187,25 @@ else
   ssh_includes = ''
 endif
 
-ggit_h_conf = configuration_data()
-ggit_h_conf.set('GGIT_SSH_INCLUDES', ssh_includes)
-
 ggit_h = 'ggit.h'
 
 sources += configure_file(
   input: ggit_h + '.in',
-  output: ggit_h,
-  configuration: ggit_h_conf,
-  install_dir: libgit2_glib_pkgincludedir,
+  output: '@BASENAME@',
+  configuration: {'GGIT_SSH_INCLUDES': ssh_includes},
+  install_dir: libgit2_glib_includedir / libgit2_glib_include_subdir,
 )
 
-enum_types = 'ggit-enum-types'
-
-enum_sources = gnome.mkenums(
-  enum_types,
+enum_sources = gnome.mkenums_simple(
+  'ggit-enum-types',
   sources: headers,
-  h_template: enum_types + '.h.template',
-  c_template: enum_types + '.c.template',
   install_header: true,
-  install_dir: libgit2_glib_pkgincludedir,
+  install_dir: libgit2_glib_includedir / libgit2_glib_include_subdir,
 )
 
 install_headers(
   headers,
-  subdir: join_paths(libgit2_glib_api_name, meson.project_name())
+  subdir: libgit2_glib_include_subdir,
 )
 
 platform_deps = [
@@ -233,15 +243,16 @@ pkg.generate(
 libgit2_glib_dep = declare_dependency(
   # Everything that uses libgit2-glib needs this built to compile
   sources: enum_sources[1],
-  include_directories: include_directories('.'),
+  include_directories: '.',
   dependencies: platform_deps,
   link_with: libgit2_glib,
 )
 
 if enable_python
-  install_data(
+  python.install_sources(
     'Ggit.py',
-    install_dir: join_paths(python.sysconfig_path('purelib'), 'gi', 'overrides'),
+    pure: false,
+    subdir: 'gi/overrides',
   )
 endif
 
@@ -255,7 +266,7 @@ if enable_gir
     symbol_prefix: libgit2_glib_ns.to_lower(),
     export_packages: libgit2_glib_api_name,
     includes: ['GObject-2.0', 'GLib-2.0', 'Gio-2.0'],
-    header: join_paths(meson.project_name(), ggit_h),
+    header: meson.project_name() / ggit_h,
     install: true,
   )
 

@@ -659,7 +659,7 @@ ggit_diff_foreach (GgitDiff              *diff,
                    GgitDiffBinaryCallback binary_cb,
                    GgitDiffHunkCallback   hunk_cb,
                    GgitDiffLineCallback   line_cb,
-                   gpointer              *user_data,
+                   gpointer               user_data,
                    GError               **error)
 {
 	gint ret;
@@ -670,7 +670,7 @@ ggit_diff_foreach (GgitDiff              *diff,
 	git_diff_line_cb real_line_cb = NULL;
 
 	g_return_if_fail (GGIT_IS_DIFF (diff));
-	g_return_if_fail (file_cb != NULL && binary_cb != NULL && hunk_cb != NULL && line_cb != NULL);
+	g_return_if_fail (file_cb != NULL || binary_cb != NULL || hunk_cb != NULL || line_cb != NULL);
 	g_return_if_fail (error == NULL || *error == NULL);
 
 	wrapper_data_init (&wrapper_data);
@@ -731,7 +731,7 @@ void
 ggit_diff_print (GgitDiff              *diff,
                  GgitDiffFormatType     type,
                  GgitDiffLineCallback   print_cb,
-                 gpointer              *user_data,
+                 gpointer               user_data,
                  GError               **error)
 {
 	gint ret;
@@ -886,7 +886,7 @@ ggit_diff_blobs (GgitBlob              *old_blob,
                  GgitDiffBinaryCallback binary_cb,
                  GgitDiffHunkCallback   hunk_cb,
                  GgitDiffLineCallback   line_cb,
-                 gpointer              *user_data,
+                 gpointer               user_data,
                  GError               **error)
 {
 	gint ret;

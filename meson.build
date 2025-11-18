@@ -1,9 +1,9 @@
 project(
   'libgit2-glib', 'c',
-  version: '1.0.0.1',
+  version: '1.2.0',
   default_options: 'buildtype=debugoptimized',
   license: 'LGPL2+',
-  meson_version: '>= 0.49.0',
+  meson_version: '>= 0.61.0',
 )
 
 libgit2_glib_version = meson.project_version()
@@ -38,13 +38,16 @@ libversion = '@0@.@1@.@2@'.format(soversion, current, revision)
 darwin_versions = [current + 1, '@0@.@1@'.format(current + 1, revision)]
 
 libgit2_glib_prefix = get_option('prefix')
-libgit2_glib_libdir = join_paths(libgit2_glib_prefix, get_option('libdir'))
-libgit2_glib_datadir = join_paths(libgit2_glib_prefix, get_option('datadir'))
+libgit2_glib_libdir = get_option('libdir')
+libgit2_glib_datadir = get_option('datadir')
+libgit2_glib_includedir = get_option('includedir')
 
-libgit2_glib_pkgincludedir = join_paths(get_option('includedir'), libgit2_glib_api_name, meson.project_name())
+libgit2_glib_include_subdir = libgit2_glib_api_name / meson.project_name()
 
 gnome = import('gnome')
 pkg = import('pkgconfig')
+
+source_root = meson.current_source_dir()
 
 top_inc = include_directories('.')
 
@@ -110,9 +113,8 @@ endif
 add_project_arguments(common_flags, language: 'c')
 
 if cc.has_link_argument('-Wl,-Bsymbolic-functions')
-  add_project_link_arguments('-Wl,-Bsymbolic-functions', language : 'c')
+  add_project_link_arguments('-Wl,-Bsymbolic-functions', language: 'c')
 endif
-
 
 # Termios
 have_termios = cc.has_header('termios.h')
@@ -126,18 +128,21 @@ gio_dep = dependency('gio-2.0', version: '>=' + glib_req)
 
 libgit2_dep = dependency('libgit2', version: '>= 0.25.0')
 
-enable_gir = get_option('introspection')
-if enable_gir
-  # XXX: Not nice, but probably our best option
-  enable_gir = find_program('g-ir-scanner', required: false).found()
-endif
+# XXX: Not nice, but probably our best option
+enable_gir = get_option('introspection') and find_program('g-ir-scanner', required: false).found()
 
 enable_vapi = get_option('vapi')
 if enable_vapi
   assert(enable_gir, 'vapi support was requested, but introspection support is mandatory.')
   assert(add_languages('vala', required: false), 'vapi support was requested, but vala not found.')
 
-  meson.add_install_script('meson_vapi_link.py', libgit2_glib_datadir)
+  foreach ext : ['vapi', 'deps']
+    install_symlink(
+      'ggit-1.0.' + ext,
+      install_dir: libgit2_glib_prefix / libgit2_glib_datadir / 'vala' / 'vapi',
+      pointing_to: 'libgit2-glib-1.0.' + ext,
+    )
+  endforeach
 endif
 
 # Check for libgit2 ssh support
@@ -159,9 +164,14 @@ endif
 # Check for python
 enable_python = get_option('python')
 if enable_python
-  python = import('python3')
+  python = import('python').find_installation('python3')
 
-  meson.add_install_script('meson_python_compile.py', libgit2_glib_libdir)
+  python_req = '3.2.3'
+
+  dependency('pygobject-3.0', version: '>= 3.0.0')
+  assert(python.language_version().version_compare('>= ' + python_req), 'python support was requested, but version >= ' + python_req + ' not found.')
+
+  meson.add_install_script('meson_python_compile.py', libgit2_glib_libdir, python.path())
 endif
 
 subdir('libgit2-glib')
@@ -169,5 +179,6 @@ subdir('examples')
 subdir('tests')
 
 if get_option('gtk_doc')
+  assert(enable_gir, 'documentation generation support requested but introspection is disabled. Please use -Dgtk_doc=false.')
   subdir('docs/reference')
 endif

@@ -1,8 +1,39 @@
-libgit2-glib (1.0.0.1-deepin1) unstable; urgency=medium
+libgit2-glib (1.2.0-1) unstable; urgency=medium
 
-  * Rebuild
+  [ Jeremy Bícha ]
+  * New upstream release
+  * debian/libgit2-glib-1.0-0.symbols: Add new symbols
+  * Update standards version to 4.6.2, no changes needed
 
- -- Deepin Packages Builder <packages@deepin.org>  Fri, 11 Nov 2022 17:59:11 +0800
+  [ Jarred Wilson ]
+  * Add debian/upstream/metadata
+
+ -- Jeremy Bícha <jbicha@ubuntu.com>  Mon, 18 Sep 2023 16:34:04 -0400
+
+libgit2-glib (1.1.0-1) unstable; urgency=medium
+
+  * New upstream release
+  * Build-Depend on gi-docgen instead of gtk-doc-tools
+  * debian/control.in: Bump minimum meson to 0.50.0
+  * debian/control.in: Bump Standards-Version to 4.6.1
+  * debian/libgit2-glib-1.0-0.symbols: Add new symbols
+  * Drop all patches: applied in new release
+
+ -- Jeremy Bicha <jbicha@ubuntu.com>  Thu, 11 Aug 2022 16:27:42 -0400
+
+libgit2-glib (1.0.0.1-2) unstable; urgency=medium
+
+  * Team upload
+  * d/p/meson-Simplify-enum-sources-generation.patch:
+    Add patch from upstream to simplify use of glib-mkenums.
+    This makes that part of the build reproducible, superseding our
+    Debian-specific patch.
+  * d/p/meson-Remove-the-use-of-join_paths-function.patch,
+    d/p/Revert-Use-python3.patch:
+    Add patches from upstream fixing installation of PyGI overrides
+    (Closes: #1009019, #1009452)
+
+ -- Simon McVittie <smcv@debian.org>  Sun, 08 May 2022 11:04:31 +0100
 
 libgit2-glib (1.0.0.1-1) unstable; urgency=medium
 
