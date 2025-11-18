@@ -11,6 +11,7 @@ libgit2-glib-1.0.so.0 libgit2-glib-1.0-0 #MINVER#
  _ggit_checkout_options_get_checkout_options@Base 0.26.4
  _ggit_cherry_pick_options_get_cherry_pick_options@Base 0.26.4
  _ggit_clone_options_get_native@Base 0.26.4
+ _ggit_commit_get_commit@Base 1.2.0
  _ggit_commit_wrap@Base 0.26.4
  _ggit_config_entry_wrap@Base 0.26.4
  _ggit_config_wrap@Base 0.26.4
@@ -32,6 +33,7 @@ libgit2-glib-1.0.so.0 libgit2-glib-1.0-0 #MINVER#
  _ggit_index_entry_new@Base 0.26.4
  _ggit_index_get_index@Base 0.26.4
  _ggit_index_wrap@Base 0.26.4
+ _ggit_mailmap_wrap@Base 1.1.0
  _ggit_merge_options_get_merge_options@Base 0.26.4
  _ggit_native_get@Base 0.26.4
  _ggit_native_release@Base 0.26.4
@@ -65,6 +67,7 @@ libgit2-glib-1.0.so.0 libgit2-glib-1.0-0 #MINVER#
  _ggit_transfer_progress_wrap@Base 0.26.4
  _ggit_tree_builder_wrap@Base 0.26.4
  _ggit_tree_entry_wrap@Base 0.26.4
+ _ggit_tree_get_tree@Base 1.2.0
  _ggit_tree_wrap@Base 0.26.4
  ggit_annotated_commit_get_id@Base 0.23.6
  ggit_annotated_commit_get_type@Base 0.23.6
@@ -429,6 +432,12 @@ libgit2-glib-1.0.so.0 libgit2-glib-1.0-0 #MINVER#
  ggit_index_write_tree@Base 0.0.6
  ggit_index_write_tree_to@Base 0.23.6
  ggit_init@Base 0.0.6
+ ggit_mailmap_add_entry@Base 1.1.0
+ ggit_mailmap_get_type@Base 1.1.0
+ ggit_mailmap_new@Base 1.1.0
+ ggit_mailmap_new_from_repository@Base 1.1.0
+ ggit_mailmap_resolve@Base 1.1.0
+ ggit_mailmap_resolve_signature@Base 1.1.0
  ggit_merge_file_favor_get_type@Base 0.0.20
  ggit_merge_file_flags_get_type@Base 0.23.6
  ggit_merge_flags_get_type@Base 0.24.0
@@ -608,7 +617,9 @@ libgit2-glib-1.0.so.0 libgit2-glib-1.0-0 #MINVER#
  ggit_repository_create_blob_from_path@Base 0.0.6
  ggit_repository_create_branch@Base 0.0.6
  ggit_repository_create_commit@Base 0.0.6
+ ggit_repository_create_commit_buffer@Base 1.2.0
  ggit_repository_create_commit_from_ids@Base 0.0.20
+ ggit_repository_create_commit_with_signature@Base 1.2.0
  ggit_repository_create_index_entry_for_file@Base 0.0.6
  ggit_repository_create_index_entry_for_path@Base 0.0.6
  ggit_repository_create_note@Base 0.0.24
